@@ -3,6 +3,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+/*
+ * Release signing. The keystore and its passwords live OUTSIDE the repo, in
+ * ~/.gradle/gradle.properties (BARRIER_RELEASE_*). Every published release
+ * must be signed with the same key, or Android refuses to install it as an
+ * update. If the properties are missing (e.g. a fresh clone), release builds
+ * come out unsigned rather than silently signed with some other key.
+ */
+val releaseStoreFile: String? = providers.gradleProperty("BARRIER_RELEASE_STORE_FILE").orNull
+
 android {
     namespace = "com.cole.barrier"
     compileSdk = 37
@@ -11,8 +20,21 @@ android {
         applicationId = "com.cole.barrier"
         minSdk = 26
         targetSdk = 37
+        // Bump BOTH for every release: versionCode must always increase
+        // (Android uses it to decide what's an update), versionName is for humans.
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = providers.gradleProperty("BARRIER_RELEASE_STORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("BARRIER_RELEASE_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("BARRIER_RELEASE_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
@@ -22,10 +44,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Personal-use only: sign release builds with the local debug key so
-            // `gradlew installRelease` works without setting up a real keystore.
-            // Replace with a proper signing config before publishing to Play.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {
