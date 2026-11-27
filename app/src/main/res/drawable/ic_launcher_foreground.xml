@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground: 108x108 canvas, keep artwork inside the central
+     ~66dp "safe zone" since launchers crop the edges into different shapes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left post -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,36h6v40h-6z" />
+    <!-- Right post -->
+    <path android:fillColor="#FFFFFF" android:pathData="M72,36h6v40h-6z" />
+    <!-- Boom arm -->
+    <path android:fillColor="#FFFFFF" android:pathData="M28,46h52v12h-52z" />
+    <!-- Warning stripes on the arm -->
+    <path android:fillColor="#D32F2F" android:pathData="M38,46h7l-5,12h-7z" />
+    <path android:fillColor="#D32F2F" android:pathData="M52,46h7l-5,12h-7z" />
+    <path android:fillColor="#D32F2F" android:pathData="M66,46h7l-5,12h-7z" />
+</vector>

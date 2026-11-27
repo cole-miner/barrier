@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Which of our private folders FileProvider may hand out links into.
+     Only cache/qr/, where shared QR images are written. -->
+<paths>
+    <cache-path name="qr" path="qr/" />
+</paths>

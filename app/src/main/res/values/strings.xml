@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Barrier</string>
+    <!-- Shown in Settings > Accessibility -->
+    <string name="accessibility_service_label">Barrier app blocker</string>
+    <string name="accessibility_service_description">Lets Barrier detect when an app you have chosen to block is opened, and cover it while your barrier is up. Barrier does not read screen content or collect any data.</string>
+</resources>
