@@ -12,28 +12,29 @@ import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
+import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/**
- * Generates Barrier QR codes for the screen and the share sheet.
- *
- * ZXing turns text into a BitMatrix (a grid of black/white modules); we paint
- * that grid into an Android Bitmap ourselves.
- */
+/** Generates Barrier QR codes for the screen and the share sheet (printing: see QrPrinter). */
 object QrCodes {
 
-    /** Just the QR code, for showing on screen. */
+    /**
+     * ZXing turns text into a BitMatrix: a grid of black/white cells. With
+     * [sizePx] = 0 you get one cell per QR module (used for vector printing).
+     */
+    fun encode(content: String, sizePx: Int = 0): BitMatrix = QRCodeWriter().encode(
+        content,
+        BarcodeFormat.QR_CODE,
+        sizePx,
+        sizePx,
+        mapOf(EncodeHintType.MARGIN to 2), // the blank "quiet zone" border scanners need
+    )
+
     fun qrBitmap(content: String, sizePx: Int): Bitmap {
-        val matrix = QRCodeWriter().encode(
-            content,
-            BarcodeFormat.QR_CODE,
-            sizePx,
-            sizePx,
-            mapOf(EncodeHintType.MARGIN to 2), // "quiet zone" border scanners need
-        )
+        val matrix = encode(content, sizePx)
         val pixels = IntArray(sizePx * sizePx) { i ->
             if (matrix[i % sizePx, i / sizePx]) Color.BLACK else Color.WHITE
         }
@@ -93,6 +94,4 @@ object QrCodes {
         }
         context.startActivity(Intent.createChooser(send, "Barrier ${action.title} QR code"))
     }
-
-    // Printing lives in QrPrinter.kt (exact physical sizes via a PDF print document).
 }

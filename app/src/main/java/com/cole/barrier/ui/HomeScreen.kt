@@ -2,8 +2,6 @@ package com.cole.barrier.ui
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import android.nfc.NfcAdapter
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +75,7 @@ fun HomeScreen(
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(
-                    if (isBlocking) "$blockedCount app(s) blocked. Scan your tag to lower it."
+                    if (isBlocking) "${appCount(blockedCount)} blocked. Scan your tag to lower it."
                     else "Nothing blocked. Scan your tag to raise it.",
                 )
             }
@@ -89,24 +87,20 @@ fun HomeScreen(
             done = serviceEnabled,
         ) {
             if (!serviceEnabled) {
-                // Google Play requires a clear, in-app disclosure BEFORE sending the
-                // user to enable an accessibility service used for non-accessibility purposes.
                 Text(
                     "Barrier uses Android's Accessibility API only to detect which app is " +
                         "opening, so it can block apps you've chosen while the barrier is up. " +
                         "It does not read screen content or collect any data."
                 )
-                Button(onClick = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }) { Text("Open Accessibility settings") }
+                Button(onClick = { context.openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) {
+                    Text("Open Accessibility settings")
+                }
             }
         }
 
         // --- Step 2: choose apps ---
         SetupCard(
-            title = if (blockedCount > 0) "✓ $blockedCount app(s) selected" else "2. Choose apps to block",
+            title = if (blockedCount > 0) "✓ ${appCount(blockedCount)} selected" else "2. Choose apps to block",
             done = blockedCount > 0,
         ) {
             OutlinedButton(onClick = onChooseApps) { Text("Choose apps") }
@@ -125,9 +119,9 @@ fun HomeScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             if (nfcState == NfcState.DISABLED) {
-                OutlinedButton(onClick = {
-                    context.startActivity(Intent(Settings.ACTION_NFC_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }) { Text("Turn on NFC") }
+                OutlinedButton(onClick = { context.openSettings(Settings.ACTION_NFC_SETTINGS) }) {
+                    Text("Turn on NFC")
+                }
             }
             OutlinedButton(onClick = onScanQr) { Text("Scan QR code") }
         }
@@ -153,12 +147,7 @@ private fun SetupCard(title: String, done: Boolean, content: @Composable () -> U
     }
 }
 
-private enum class NfcState { ENABLED, DISABLED, UNAVAILABLE }
-
-private fun nfcState(context: Context): NfcState {
-    val adapter = NfcAdapter.getDefaultAdapter(context) ?: return NfcState.UNAVAILABLE
-    return if (adapter.isEnabled) NfcState.ENABLED else NfcState.DISABLED
-}
+private fun appCount(n: Int) = if (n == 1) "1 app" else "$n apps"
 
 /**
  * Android has no direct "is my accessibility service on?" API for apps, so we

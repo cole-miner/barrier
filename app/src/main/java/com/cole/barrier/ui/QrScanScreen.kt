@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,22 +38,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.runtime.rememberCoroutineScope
-import com.cole.barrier.trigger.ParseResult
 import com.cole.barrier.trigger.TriggerHandler
-import kotlinx.coroutines.launch
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
+import kotlinx.coroutines.launch
 
 /**
  * Full-screen QR scanner.
  *
- * @param onScanned called with each newly-seen QR value; returns whether it was
- *   a valid Barrier code. On Valid the caller is expected to close this screen.
+ * @param onScanned called with each newly-seen QR value; returns true if it was
+ *   a Barrier code (the caller then closes this screen).
  */
 @Composable
-fun QrScanScreen(onScanned: suspend (String) -> ParseResult, onClose: () -> Unit) {
+fun QrScanScreen(onScanned: suspend (String) -> Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     BackHandler(onBack = onClose)
 
@@ -98,9 +97,8 @@ fun QrScanScreen(onScanned: suspend (String) -> ParseResult, onClose: () -> Unit
                 if (!busy) {
                     busy = true
                     scope.launch {
-                        val result = onScanned(value)
-                        if (result !is ParseResult.Valid) {
-                            status = TriggerHandler.describe(result)
+                        if (!onScanned(value)) {
+                            status = TriggerHandler.NOT_BARRIER_MESSAGE
                             busy = false
                         }
                     }

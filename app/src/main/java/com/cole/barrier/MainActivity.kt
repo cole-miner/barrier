@@ -11,7 +11,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.cole.barrier.trigger.ParseResult
 import com.cole.barrier.trigger.TriggerAction
 import com.cole.barrier.ui.AppPickerScreen
 import com.cole.barrier.ui.HomeScreen
@@ -62,9 +61,7 @@ class MainActivity : ComponentActivity() {
 
                         Screen.QR_SCAN -> QrScanScreen(
                             onScanned = { value ->
-                                val result = app.triggers.handle(value)
-                                if (result is ParseResult.Valid) screen = Screen.HOME
-                                result
+                                app.triggers.handle(value).also { valid -> if (valid) screen = Screen.HOME }
                             },
                             onClose = { screen = Screen.HOME },
                         )

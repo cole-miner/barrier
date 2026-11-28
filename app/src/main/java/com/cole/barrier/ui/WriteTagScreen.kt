@@ -1,6 +1,5 @@
 package com.cole.barrier.ui
 
-import android.content.Intent
 import android.nfc.NfcAdapter
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -62,8 +61,7 @@ fun WriteTagScreen(action: TriggerAction, onClose: () -> Unit) {
                 adapter.enableReaderMode(
                     activity,
                     { tag ->
-                        // Runs on a background (binder) thread: fine for the
-                        // blocking write, but UI state must be updated on the main thread.
+                        // Background thread: fine for the slow write; hop to main for UI state.
                         val result = TagWriter.write(tag, message)
                         activity.runOnUiThread {
                             state = when (result) {
@@ -72,7 +70,6 @@ fun WriteTagScreen(action: TriggerAction, onClose: () -> Unit) {
                             }
                         }
                     },
-                    // Listen for every common NFC tag technology.
                     NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
                         NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V,
                     null,
@@ -96,9 +93,9 @@ fun WriteTagScreen(action: TriggerAction, onClose: () -> Unit) {
             WriteState.NfcOff -> {
                 Title("NFC is turned off")
                 Body("Turn on NFC, then come back to this screen.")
-                Button(onClick = {
-                    activity.startActivity(Intent(Settings.ACTION_NFC_SETTINGS))
-                }) { Text("Open NFC settings") }
+                Button(onClick = { activity.openSettings(Settings.ACTION_NFC_SETTINGS) }) {
+                    Text("Open NFC settings")
+                }
             }
 
             WriteState.Waiting -> {

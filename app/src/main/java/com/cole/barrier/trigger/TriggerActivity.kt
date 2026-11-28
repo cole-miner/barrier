@@ -37,8 +37,7 @@ class TriggerActivity : Activity() {
         val payload = intent.data?.toString()
         val app = application as BarrierApp
         app.appScope.launch {
-            val result = app.triggers.handle(payload)
-            if (result !is ParseResult.Valid) app.triggers.toast(TriggerHandler.describe(result))
+            if (!app.triggers.handle(payload)) app.triggers.toast(TriggerHandler.NOT_BARRIER_MESSAGE)
         }
     }
 }

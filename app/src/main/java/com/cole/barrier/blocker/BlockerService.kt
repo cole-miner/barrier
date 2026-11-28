@@ -59,7 +59,7 @@ class BlockerService : AccessibilityService() {
 
         // Window events also come from keyboards, the notification shade, popups,
         // etc. Only a real Activity tells us which app the user is "in".
-        // Our invisible NFC activity flashes by during a scan; ignore it so a scan
+        // TriggerActivity (invisible) flashes by during a scan; ignore it so a scan
         // made while inside Instagram still leaves Instagram as the foreground app.
         if (cls != null && cls != TriggerActivity::class.java.name && isActivity(pkg, cls)) {
             foregroundPackage = pkg

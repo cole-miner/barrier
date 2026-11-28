@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -75,24 +74,17 @@ fun AppPickerScreen(
     var query by rememberSaveable { mutableStateOf("") }
 
     Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = onClose) { Text("Back") }
-            Text("Apps to block", style = MaterialTheme.typography.titleLarge)
-        }
+        ScreenHeader("Apps to block", onBack = onClose)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             singleLine = true,
             placeholder = { Text("Search apps") },
             trailingIcon = if (query.isNotEmpty()) {
                 { TextButton(onClick = { query = "" }) { Text("Clear") } }
             } else null,
         )
-        HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
 
         val list = apps
         if (list == null) {
@@ -200,10 +192,10 @@ private fun loadLaunchableApps(context: Context): List<InstalledApp> {
 
     // Ask Android which apps handle "dial a number" and "open settings" rather
     // than hard-coding package names, since those differ between manufacturers.
-    val dialers = query(pm, Intent(Intent.ACTION_DIAL, "tel:".toUri())).map { it.activityInfo.packageName }.toSet()
-    val settingsApps = query(pm, Intent(Settings.ACTION_SETTINGS)).map { it.activityInfo.packageName }.toSet()
+    val dialers = queryActivities(pm, Intent(Intent.ACTION_DIAL, "tel:".toUri())).map { it.activityInfo.packageName }.toSet()
+    val settingsApps = queryActivities(pm, Intent(Settings.ACTION_SETTINGS)).map { it.activityInfo.packageName }.toSet()
 
-    return query(pm, Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER))
+    return queryActivities(pm, Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER))
         .map { it.activityInfo.applicationInfo }
         .filter { it.packageName != context.packageName }
         .distinctBy { it.packageName }
@@ -223,7 +215,7 @@ private fun loadLaunchableApps(context: Context): List<InstalledApp> {
         .sortedBy { it.label.lowercase() }
 }
 
-private fun query(pm: PackageManager, intent: Intent): List<ResolveInfo> =
+private fun queryActivities(pm: PackageManager, intent: Intent): List<ResolveInfo> =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
     } else {
