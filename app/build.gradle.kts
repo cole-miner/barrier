@@ -22,8 +22,8 @@ android {
         targetSdk = 37
         // Bump BOTH for every release: versionCode must always increase
         // (Android uses it to decide what's an update), versionName is for humans.
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     signingConfigs {
